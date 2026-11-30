@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 class HelloWorldController extends Controller
 {
-    public fuction index()
+    public function index()
     {
         $mensagem = "Hello World!";
 

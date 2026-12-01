@@ -2,55 +2,37 @@
 name: estudos-laravel-monolito
 
 services:
-
   app:
     build:
-      context: ./infra/php
+      context: .
       dockerfile: Dockerfile
       args:
         UID: ${LOCAL_UID:-1000}
         GID: ${LOCAL_GID:-1000}
-
     image: estudos-laravel-monolito-php:dev
-
     volumes:
-      - ./app:/var/www/app
-
+      - .:/var/www/app
     ports:
       - "127.0.0.1:${APP_PORT:-8185}:8000"
-
-    environment:
-      DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_DATABASE: ${POSTGRES_DB}
-      DB_USERNAME: ${POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
-
     depends_on:
       db:
         condition: service_healthy
-
     networks:
       - estudos_network
 
   db:
     image: postgres:18
-
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Defina DB_PASSWORD no .env}"
     volumes:
       - postgres_data:/var/lib/postgresql
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
-
     networks:
       - estudos_network
 
